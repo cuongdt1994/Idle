@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
+	"cuu-chau-vo-lo/internal/profile"
 	"encoding/hex"
 	"encoding/json"
 	"log"
@@ -163,36 +164,91 @@ func api(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(401)
 		return
 	}
-	if path != "/api/state" {
+	if path != "/api/state" && path != "/api/characters" {
 		w.WriteHeader(404)
 		return
 	}
 	file := "player-" + hex.EncodeToString([]byte(current.Username)) + ".json"
 	data := map[string]any{}
-	if r.Method == "PUT" {
+	raw, err := os.ReadFile(file)
+	if !os.IsNotExist(err) && (err != nil || json.Unmarshal(raw, &data) != nil || data == nil) {
+		w.WriteHeader(500)
+		return
+	}
+	if path == "/api/characters" || r.Method == "PUT" {
 		if r.Header.Get("X-Player") != current.Username {
 			w.WriteHeader(409)
 			return
 		}
-		if json.NewDecoder(r.Body).Decode(&data) != nil || data == nil {
+		if path == "/api/characters" {
+			if r.Method != "POST" {
+				w.WriteHeader(405)
+				return
+			}
+			if data["character"] != nil {
+				w.WriteHeader(409)
+				return
+			}
+			var input creation
+			if json.NewDecoder(r.Body).Decode(&input) != nil || !input.valid() {
+				w.WriteHeader(400)
+				return
+			}
+			data["character"] = map[string]any{"name": input.Name, "gender": input.Gender, "avatar":input.Avatar, "factionId": input.FactionID, "level": 1, "xp": 0, "silver": 500, "materials": 0, "power": 12}
+			data["selectedZone"] = "village-tuyet-son"
+		} else {
+			previous, _ := data["character"].(map[string]any)
+			data = map[string]any{}
+			if json.NewDecoder(r.Body).Decode(&data) != nil || data == nil {
+				w.WriteHeader(400)
+				return
+			}
+			character, _ := data["character"].(map[string]any)
+			if previous == nil || character == nil {
+				w.WriteHeader(409)
+				return
+			}
+			for _, field := range []string{"name", "gender", "avatar", "factionId", "villageId"} {
+				if value, ok := previous[field]; ok {
+					character[field] = value
+				} else {
+					delete(character, field)
+				}
+			}
+			delete(data, "user")
+			delete(data, "profile")
+		}
+		if _, err := profile.Build(data); err != nil {
 			w.WriteHeader(400)
 			return
 		}
-		delete(data, "user")
 		if persist(file, data) != nil {
 			w.WriteHeader(500)
 			return
 		}
-	} else {
-		raw, err := os.ReadFile(file)
-		if !os.IsNotExist(err) && (err != nil || json.Unmarshal(raw, &data) != nil || data == nil) {
+	}
+	if data["character"] != nil {
+		summary, err := profile.Build(data)
+		if err != nil {
 			w.WriteHeader(500)
 			return
 		}
+		data["profile"] = summary
 	}
 	data["user"] = map[string]string{"username": current.Username}
 	writeJSON(w, data)
 }
+
+type creation struct {
+	Name, Gender, FactionID, Avatar string
+}
+
+var characterName = regexp.MustCompile(`^[\p{L}\p{N} _-]{2,18}$`)
+
+func (c creation) valid() bool {
+	return c.Name == strings.TrimSpace(c.Name) && characterName.MatchString(c.Name) && profile.Allowed(c.FactionID, c.Gender) && profile.Portrait(c.Gender,c.Avatar)!=""
+}
+
 func updateSession(old, key string, value session) bool {
 	next := maps.Clone(sessions)
 	delete(next, old)

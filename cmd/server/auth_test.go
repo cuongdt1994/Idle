@@ -36,7 +36,12 @@ func TestAccountIsolation(t *testing.T) {
 	if err := restoreSessions(); err != nil {
 		t.Fatal(err)
 	}
-	call("PUT", "state", `{"character":{"name":"Hero"}}`, "alpha", first, 200)
+	call("POST", "characters", `{"name":"Hero"}`, "alpha", first, 400)
+	call("POST", "characters", `{"name":"Hero","gender":"nu","factionId":"thieu-lam"}`, "alpha", first, 400)
+	call("POST","characters",`{"name":"Hero","gender":"nu","avatar":"male_2","factionId":"vo-dang"}`,"alpha",first,400)
+ hero := `{"name":"Hero","gender":"nu","avatar":"female_1","factionId":"vo-dang"}`
+	call("POST", "characters", hero, "alpha", first, 200)
+	call("POST", "characters", hero, "alpha", first, 409)
 	second := call("POST", "login", b, "", first, 200).Result().Cookies()[0]
 	if strings.Contains(call("GET", "state", "", "", second, 200).Body.String(), "Hero") {
 		t.Fatal("cross-account read")

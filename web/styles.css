@@ -10,3 +10,29 @@
 .map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.map-card,.meditation-card,.battle-panel{background:#f0e6d5;border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;text-align:left}.map-card.selected{border:2px solid var(--red);background:#f9e7df}.map-card strong,.meditation-card strong{font:600 19px 'Playfair Display',Georgia,serif}.map-card span,.map-card small,.battle-panel span,.meditation-card span{color:var(--muted);font-size:13px}.battle-panel{flex-direction:row;justify-content:space-between;align-items:center;margin-bottom:14px}.battle-panel>div{display:flex;flex-direction:column;gap:6px}@media(max-width:850px){.map-grid{grid-template-columns:1fr}.battle-panel{flex-direction:column;align-items:flex-start}}
 .map-world{height:260px;border-radius:14px;background:url("assets/map/cuu-chau-world-map.png") center/cover;border:1px solid var(--line);margin:12px 0 16px;box-shadow:inset 0 0 50px #3d2a1640}
 .equipment-grid{grid-template-columns:repeat(4,1fr)}@media(max-width:850px){.equipment-grid{grid-template-columns:repeat(2,1fr)}}
+
+.auth-card .choices{margin:16px 0}.auth-card .portrait{width:100%;height:100px;object-fit:contain}.auth-card .btn{margin:6px 6px 6px 0}.stepper{flex-wrap:wrap}.stepper span{min-width:65px}.auth-card .choice span{display:block;line-height:1.55;font-size:14px}
+
+.creation fieldset{border:0;padding:0;margin:0;min-width:0}
+.creation legend{font-weight:600;margin-bottom:8px}
+.creation .elements,.creation .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.creation .elements{grid-template-columns:repeat(5,minmax(0,1fr))}
+.creation .choice{padding:10px;text-align:center;color:var(--ink)}
+.creation .choice:disabled{opacity:.55;cursor:not-allowed}
+.creation [role=alert]:empty{display:none}
+@media(max-width:620px){.creation .elements{grid-template-columns:repeat(3,minmax(0,1fr))}.auth-card.wide{padding:16px}.creation .choice{padding:7px}}
+
+.creation img{display:block;margin:auto auto 6px;width:70px;height:70px;object-fit:contain}.creation [data-field=gender] img{width:100%;height:132px}
+
+.hero:has(.hero-portrait){display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:18px;align-items:center}
+.hero-portrait{grid-row:span 2;width:100%;border-radius:8px}
+.hero h1{overflow-wrap:anywhere}
+.creation .choice:focus-visible{outline:3px solid #805422;outline-offset:2px}
+.auth-card .brand{color:#805422}
+
+.overview{margin-top:18px}
+.progress-line{display:flex;justify-content:space-between;gap:10px}
+.overview progress{width:100%;accent-color:var(--green);margin:10px 0 18px}
+.mobile-nav{flex-wrap:wrap}
+.mobile-nav button{flex:1 0 22%;min-height:36px}
+@media(max-width:850px){.main{padding-bottom:110px}.topbar{flex-wrap:wrap;gap:8px}}
